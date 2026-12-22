@@ -1,0 +1,167 @@
+.home-page {
+    background-color: #eeeeee;
+    min-height: 100vh;
+    padding: 30px 27px;
+}
+
+/* Heading */
+.title {
+    text-align: center;
+    font-size: 55px;
+    font-weight: bold;
+    font-family: Georgia, serif;
+    margin-bottom: 60px;
+    color: black;
+}
+
+/* Grid */
+.category-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 50px;
+}
+
+/* Black Card */
+.category-card {
+    background-color: #000000d6;
+    border-radius: 22px;
+    overflow: hidden;
+    text-align: center;
+    padding-bottom: 20px;
+    cursor: pointer;
+    transition: 0.3s ease;
+    box-shadow: 0px 5px 15px rgba(0,0,0,0.15);
+    color: white;
+}
+
+/* Image */
+.category-card img {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    display: block;
+}
+
+/* Divider */
+.category-card hr {
+    width: 90%;
+    border: none;
+    border-top: 1px solid #777;
+}
+
+/* Category Name */
+.category-card h3 {
+    color: white;
+    font-size: 23px;
+    font-weight: 500;
+    margin: 20px 0;
+}
+
+/* Rating */
+.category-card .rating {
+    color: orange;
+    font-size: 20px;
+    margin-top: 25px;
+}
+
+/* Hover */
+.category-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0px 10px 25px rgba(0,0,0,0.3);
+}
+
+/* Tablet */
+@media (max-width: 1000px) {
+    .category-container {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 30px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .title {
+        font-size: 35px;
+    }
+
+    .category-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+.product-price {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 18px 0;
+  flex-wrap: wrap;
+}
+
+.discounted-price {
+  font-size: 20px;
+  font-weight: bold;
+  color: white;
+}
+
+.original-price {
+  font-size: 16px;
+  color: #bdbdbd;
+  text-decoration: line-through;
+}
+
+.discount-label {
+  color: #ffcc00;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.buy-now-btn {
+  background-color: white;
+  width: 270px;
+  color: black;
+  border: none;
+  padding: 12px 30px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: 0.3s;
+}
+
+.buy-now-btn:hover {
+  background-color: #ffcc00;
+  color: black;
+  transform: scale(1.05);
+}
+.category-card {
+    position: relative;
+}
+
+/* Wishlist Heart */
+
+.wishlist-heart {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.3s;
+    z-index: 2;
+}
+
+.wishlist-heart:hover {
+    background: white;
+    transform: scale(1.1);
+}
+
