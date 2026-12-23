@@ -68,7 +68,7 @@ const AdminOrders = () => {
         }
 
         fetchOrders();
-
+// eslint-disable-next-line react-hooks/exhaustive-deps
     }, [navigate, token]);
 
     const updateStatus = async (id, status) => {

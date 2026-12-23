@@ -8,7 +8,7 @@ import {
     Button
 } from "@mui/material";
 
-import { FaRupeeSign } from "react-icons/fa";
+
 import { useNavigate } from "react-router-dom";
 
 const Cart = () => {
