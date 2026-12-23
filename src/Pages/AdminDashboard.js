@@ -1,236 +1,166 @@
-
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import {
-    Button,
-    Card,
-    CardContent,
-    CardMedia,
-    Typography
-} from "@mui/material";
+import { Button, Card, CardContent, CardMedia, Typography, Box } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 
 const API = "http://localhost:5000/addProduct";
 
 const AdminDashboard = () => {
-
     const [products, setProducts] = useState([]);
     const [message, setMessage] = useState("");
-
     const navigate = useNavigate();
-
     const token = localStorage.getItem("token");
 
-    const config = {
-        headers: {
-            Authorization: `Bearer ${token}`
+    const fetchProducts = async () => {
+        try {
+            const response = await axios.get(API);
+            setProducts(response.data);
+        } catch (error) {
+            console.error(error);
+            setMessage("Unable to load products");
         }
     };
 
     useEffect(() => {
-
-        const user = JSON.parse(localStorage.getItem("user"));
-
+        const user = JSON.parse(localStorage.getItem("user") || "null");
         if (!token || !user || user.role !== "admin") {
-            navigate("/admin-login");
+            navigate("/login");
             return;
         }
-
         fetchProducts();
-
     }, [navigate, token]);
 
-    const fetchProducts = async () => {
-
-        try {
-
-            const response = await axios.get(API);
-
-            setProducts(response.data);
-
-        } catch (error) {
-
-            console.log(error);
-            setMessage("Unable to load products");
-
-        }
-
-    };
-
     const handleDelete = async (id) => {
-
-        const confirmDelete = window.confirm(
-            "Are you sure you want to delete this product?"
-        );
-
-        if (!confirmDelete) {
-            return;
-        }
+        if (!window.confirm("Are you sure you want to delete this product?")) return;
 
         try {
-
-            await axios.delete(
-                `${API}/${id}`,
-                config
-            );
-
+            await axios.delete(`${API}/${id}`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
             setMessage("Product deleted successfully");
-
             fetchProducts();
-
         } catch (error) {
-
-            console.log(error);
+            console.error(error);
             setMessage("Unable to delete product");
-
         }
-
     };
 
     const handleEdit = (product) => {
-
-        navigate("/add-product", {
-            state: {
-                product: product
-            }
-        });
-
+        navigate("/add-product", { state: { product } });
     };
 
     const handleLogout = () => {
-
         localStorage.removeItem("token");
         localStorage.removeItem("user");
-
-        navigate("/admin-login");
-
+        window.dispatchEvent(new Event("authChanged"));
+        navigate("/login");
     };
 
     return (
-
-        <div className="admin-page">
-
-            <div className="admin-header">
-
-                <Typography variant="h4">
+        <Box sx={{ maxWidth: 1300, mx: "auto", p: 4 }}>
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: 2,
+                    mb: 3
+                }}
+            >
+                <Typography variant="h4" fontWeight={800}>
                     Admin Dashboard
                 </Typography>
 
-                <div>
-
+                <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap" }}>
                     <Button
                         variant="contained"
+                        sx={{ bgcolor: "#581c87" }}
                         onClick={() => navigate("/add-product")}
                     >
                         Add Product
                     </Button>
-
                     <Button
                         variant="outlined"
-                        onClick={() => navigate("/admin-orders")}
-                        sx={{ ml: 2 }}
+                        onClick={() => navigate("/admin/orders")}
                     >
                         Manage Orders
                     </Button>
-
-                    <Button
-                        color="error"
-                        onClick={handleLogout}
-                        sx={{ ml: 2 }}
-                    >
+                    <Button color="error" variant="outlined" onClick={handleLogout}>
                         Logout
                     </Button>
-
-                </div>
-
-            </div>
+                </Box>
+            </Box>
 
             {message && (
-                <Typography sx={{ mt: 2 }}>
+                <Typography sx={{ mb: 2 }} color="primary" fontWeight={600}>
                     {message}
                 </Typography>
             )}
 
-            <Typography variant="h5" sx={{ mt: 4, mb: 2 }}>
+            <Typography variant="h5" fontWeight={700} sx={{ mb: 2 }}>
                 All Products ({products.length})
             </Typography>
 
-            <div className="admin-product-grid">
-
+            <Box
+                sx={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
+                    gap: 3
+                }}
+            >
                 {products.map((item) => (
-
-                    <Card
-                        className="admin-product-card"
-                        key={item._id}
-                    >
-
+                    <Card key={item._id} sx={{ borderRadius: 3, boxShadow: 2 }}>
                         <CardMedia
                             component="img"
                             height="180"
                             image={item.image}
                             alt={item.name}
                         />
-
                         <CardContent>
-
-                            <Typography variant="h6">
+                            <Typography variant="h6" fontWeight={700}>
                                 {item.name}
                             </Typography>
-
-                            <Typography>
-                                Category: {item.category}
+                            <Typography variant="body2" color="text.secondary">
+                                {item.category}
                             </Typography>
-
-                            <Typography>
-                                Price: ₹{item.price}
+                            <Typography sx={{ mt: 1 }}>
+                                Price: <strong>₹{item.price}</strong>
                             </Typography>
-
                             <Typography>
-                                Discount Price: ₹{item.discountedPrice}
+                                Discount: <strong>₹{item.discountedPrice}</strong>
                             </Typography>
+                            <Typography>Stock: {item.stock}</Typography>
 
-                            <Typography>
-                                Stock: {item.stock}
-                            </Typography>
-
-                            <div className="admin-actions">
-
+                            <Box sx={{ display: "flex", gap: 1.5, mt: 2 }}>
                                 <Button
                                     variant="contained"
-                                    color="primary"
+                                    fullWidth
                                     onClick={() => handleEdit(item)}
                                 >
                                     Edit
                                 </Button>
-
                                 <Button
                                     variant="contained"
                                     color="error"
+                                    fullWidth
                                     onClick={() => handleDelete(item._id)}
                                 >
                                     Delete
                                 </Button>
-
-                            </div>
-
+                            </Box>
                         </CardContent>
-
                     </Card>
-
                 ))}
-
-            </div>
+            </Box>
 
             {products.length === 0 && (
-                <Typography sx={{ mt: 3 }}>
+                <Typography sx={{ mt: 3 }} color="text.secondary">
                     No products available.
                 </Typography>
             )}
-
-        </div>
-
+        </Box>
     );
-
 };
 
 export default AdminDashboard;

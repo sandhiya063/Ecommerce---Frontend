@@ -1,97 +1,66 @@
-
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import "./OrderTracking.css";
 
 const OrderTracking = () => {
-
     const [data, setData] = useState([]);
     const [search, setSearch] = useState("");
+    const [error, setError] = useState("");
 
     useEffect(() => {
-
-        axios.get("http://localhost:5000/my-orders", {
-            headers: {
-                Authorization:
-                    `Bearer ${localStorage.getItem("token")}`
-            }
-        })
-        .then((res) => {
-            setData(res.data);
-        })
-        .catch((err) => {
-            console.log(err);
-        });
-
+        axios
+            .get("http://localhost:5000/my-orders", {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`
+                }
+            })
+            .then((res) => setData(res.data))
+            .catch((err) => {
+                console.error(err);
+                setError("Unable to load your orders.");
+            });
     }, []);
 
-    const filteredValue = data.filter((i) =>
-        !search ||
-        i.OrderId?.toString().includes(search)
+    const filteredValue = data.filter(
+        (i) => !search || i.OrderId?.toString().includes(search.trim())
     );
 
     return (
+        <div className="tracking-page">
+            <div className="tracking-heading">
+                <h1>My Orders</h1>
+                <p>Track all your ShoppingZone orders in one place</p>
+            </div>
 
-        <div style={{ padding: "30px" }}>
+            <div className="tracking-search">
+                <input
+                    type="text"
+                    placeholder="Search by Order ID"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                />
+            </div>
 
-            <h1>My Orders</h1>
-
-            <input
-                type="text"
-                placeholder="Search by Order ID"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                style={{
-                    padding: "12px",
-                    width: "250px"
-                }}
-            />
+            {error && <p className="tracking-message">{error}</p>}
 
             {filteredValue.length === 0 ? (
-
-                <p>No orders found.</p>
-
+                <p style={{ textAlign: "center", color: "#666" }}>No orders found.</p>
             ) : (
-
                 filteredValue.map((i) => (
-
-                    <div
-                        key={i._id}
-                        style={{
-                            border: "1px solid #ddd",
-                            padding: "20px",
-                            marginTop: "20px",
-                            borderRadius: "10px"
-                        }}
-                    >
-
-                        <h3>Order ID: {i.OrderId}</h3>
-
-                        <p>
-                            Product: {i.ProductName}
-                        </p>
-
-                        <p>
-                            Price: ₹{i.OrderPrice}
-                        </p>
-
-                        <p>
-                            Customer: {i.customerName}
-                        </p>
-
-                        <p>
-                            Payment: {i.payment}
-                        </p>
-
-                        <h3 style={{ color: "green" }}>
-                            Status: {i.Status}
-                        </h3>
-
+                    <div className="order-result" key={i._id}>
+                        <div className="order-details">
+                            <h3>Order ID: {i.OrderId}</h3>
+                            <p><strong>Product:</strong> {i.ProductName}</p>
+                            <p><strong>Price:</strong> ₹{i.OrderPrice}</p>
+                            <p><strong>Customer:</strong> {i.customerName}</p>
+                            <p><strong>Payment:</strong> {i.payment}</p>
+                            <h3 style={{ color: "#198754", marginTop: 10 }}>
+                                Status: {i.Status}
+                            </h3>
+                        </div>
                     </div>
-
                 ))
-
             )}
-
         </div>
     );
 };

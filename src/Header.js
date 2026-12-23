@@ -1,7 +1,5 @@
-
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./Header.css";
-
 import {
     FiSearch,
     FiShoppingBag,
@@ -10,202 +8,157 @@ import {
     FiPlus,
     FiX
 } from "react-icons/fi";
-
-import {
-    Link,
-    useNavigate
-} from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const Header = () => {
-
     const [showMenu, setShowMenu] = useState(false);
-
     const [showSearch, setShowSearch] = useState(false);
-
     const [searchText, setSearchText] = useState("");
+    const [cartCount, setCartCount] = useState(0);
+    const [user, setUser] = useState(() =>
+        JSON.parse(localStorage.getItem("user") || "null")
+    );
 
     const navigate = useNavigate();
 
-    const user = JSON.parse(
-        localStorage.getItem("user") || "null"
-    );
+    useEffect(() => {
+        const updateCartCount = () => {
+            const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+            setCartCount(cart.reduce((sum, item) => sum + Number(item.quantity || 1), 0));
+        };
+
+        const updateAuth = () => {
+            setUser(JSON.parse(localStorage.getItem("user") || "null"));
+        };
+
+        updateCartCount();
+        window.addEventListener("cartUpdated", updateCartCount);
+        window.addEventListener("authChanged", updateAuth);
+
+        return () => {
+            window.removeEventListener("cartUpdated", updateCartCount);
+            window.removeEventListener("authChanged", updateAuth);
+        };
+    }, []);
+
+    const handleSearchChange = (e) => {
+        const value = e.target.value;
+        setSearchText(value);
+        navigate(`/shop?search=${encodeURIComponent(value)}`);
+    };
 
     const toggleSearch = () => {
-
-        setShowSearch(!showSearch);
-
         if (showSearch) {
             setSearchText("");
         }
+        setShowSearch(!showSearch);
     };
 
     const handleLogout = () => {
-
         localStorage.removeItem("user");
         localStorage.removeItem("token");
-
+        window.dispatchEvent(new Event("authChanged"));
         setShowMenu(false);
-
-        navigate("/login");
+        navigate("/login", { replace: true });
     };
 
     return (
-
         <>
-
             <div className="scroll-container">
-                <marquee>
-                    Free shipping. Easy Exchange Available. 200/-
-                </marquee>
+                <span>Free shipping • Easy Exchange Available • Flat ₹200 OFF on first order</span>
             </div>
 
-            <div className="header-container">
-
-                <div>
+            <header className="header-container">
+                <Link to={user?.role === "admin" ? "/admin" : "/"} className="header-logo">
                     <img
                         src="https://cdn.cartpe.in/images/store_logo_sm/69906fd20664a.jpeg"
-                        height="70px"
                         alt="ShoppingZone"
                     />
-                </div>
+                </Link>
 
-                <div className="menu">
-
+                <nav className="menu">
                     <Link to="/">Home</Link>
-
                     <Link to="/shop">Shop</Link>
-
                     <Link to="/category">Category</Link>
-
-                </div>
+                </nav>
 
                 <div className="icons">
-
                     {showSearch && (
-
                         <input
                             type="text"
                             className="header-search-input"
                             placeholder="Search products..."
                             value={searchText}
-                            onChange={(e) => {
-                                setSearchText(e.target.value);
-                                navigate("/shop");
-                            }}
+                            onChange={handleSearchChange}
+                            autoFocus
                         />
-
                     )}
 
-                    {showSearch ? (
-
-                        <FiX onClick={toggleSearch} />
-
-                    ) : (
-
-                        <FiSearch onClick={toggleSearch} />
-
-                    )}
+                    <button className="icon-btn" onClick={toggleSearch} aria-label="Search">
+                        {showSearch ? <FiX /> : <FiSearch />}
+                    </button>
 
                     <div className="profile-dropdown">
-
-                        <FiUser
+                        <button
+                            className="icon-btn"
                             onClick={() => setShowMenu(!showMenu)}
-                            style={{ cursor: "pointer" }}
-                        />
+                            aria-label="Account"
+                        >
+                            <FiUser />
+                        </button>
 
                         {showMenu && (
-
                             <div className="dropdown-menu">
+                                <p className="dropdown-user-name">{user?.name || "Account"}</p>
 
-                                {!user ? (
-
+                                {user?.role === "admin" ? (
                                     <>
-                                        <p onClick={() => navigate("/login")}>
-                                            User Login
+                                        <p onClick={() => { setShowMenu(false); navigate("/admin"); }}>
+                                            Dashboard
                                         </p>
-
-                                        <p onClick={() => navigate("/register")}>
-                                            Register
-                                        </p>
-
-                                        <p onClick={() => navigate("/admin-login")}>
-                                            Admin Login
+                                        <p onClick={() => { setShowMenu(false); navigate("/admin/orders"); }}>
+                                            Manage Orders
                                         </p>
                                     </>
-
                                 ) : (
-
-                                    <>
-
-                                        <p>
-                                            {user.name}
-                                        </p>
-
-                                        {user.role === "admin" ? (
-
-                                            <>
-                                                <p onClick={() => navigate("/admin")}>
-                                                    Dashboard
-                                                </p>
-
-                                                <p onClick={() => navigate("/admin/orders")}>
-                                                    Manage Orders
-                                                </p>
-                                            </>
-
-                                        ) : (
-
-                                            <p onClick={() => navigate("/order-tracking")}>
-                                                My Orders
-                                            </p>
-
-                                        )}
-
-                                        <p onClick={handleLogout}>
-                                            Logout
-                                        </p>
-
-                                    </>
-
+                                    <p onClick={() => { setShowMenu(false); navigate("/order-tracking"); }}>
+                                        My Orders
+                                    </p>
                                 )}
 
+                                <p className="dropdown-logout" onClick={handleLogout}>
+                                    Logout
+                                </p>
                             </div>
-
                         )}
-
                     </div>
 
-                    {user?.role !== "admin" && (
-
+                    {user?.role !== "admin" ? (
                         <>
-                            <FiHeart
+                            <button
+                                className="icon-btn"
                                 onClick={() => navigate("/wishlist")}
-                                style={{ cursor: "pointer" }}
-                            />
+                                aria-label="Wishlist"
+                            >
+                                <FiHeart />
+                            </button>
 
-                            <FiShoppingBag
+                            <button
+                                className="icon-btn cart-icon-btn"
                                 onClick={() => navigate("/cart")}
-                                style={{ cursor: "pointer" }}
-                            />
+                                aria-label="Cart"
+                            >
+                                <FiShoppingBag />
+                                {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+                            </button>
                         </>
-
-                    )}
-
-                    {user?.role === "admin" && (
-
-                        <Link
-                            to="/add-product"
-                            style={{ color: "white" }}
-                        >
+                    ) : (
+                        <Link to="/add-product" className="icon-btn" aria-label="Add Product">
                             <FiPlus />
                         </Link>
-
                     )}
-
                 </div>
-
-            </div>
-
+            </header>
         </>
     );
 };

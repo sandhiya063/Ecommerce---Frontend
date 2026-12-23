@@ -1,11 +1,9 @@
-
 import React from "react";
 import "./App.css";
-
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import Header from "./Header";
-import Footer from "./Pages//Footer";
+import Footer from "./Pages/Footer";
 
 import Home from "./Pages/Home";
 import Shop from "./Pages/Shop";
@@ -23,118 +21,132 @@ import AdminOrders from "./Pages/AdminOrders";
 
 import Login from "./Pages/Login";
 import Register from "./Pages/Register";
-import AdminLogin from "./Pages/AdminLogin";
-
 import ProtectedRoute from "./ProtectedRoute";
 
 function App() {
+    const location = useLocation();
+    const isAuthPage =
+        location.pathname === "/login" ||
+        location.pathname === "/register" ||
+        location.pathname === "/admin-login";
 
     return (
+        <div className="app-shell">
+            {!isAuthPage && <Header />}
 
-        <div>
+            <main className="app-main">
+                <Routes>
+                    {/* UNIFIED AUTH PAGES */}
+                    <Route path="/login" element={<Login defaultRole="user" />} />
+                    <Route path="/admin-login" element={<Login defaultRole="admin" />} />
+                    <Route path="/register" element={<Register />} />
 
-            <Header />
+                    {/* CUSTOMER & SHOP PAGES (REQUIRE LOGIN) */}
+                    <Route
+                        path="/"
+                        element={
+                            <ProtectedRoute>
+                                <Home />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/shop"
+                        element={
+                            <ProtectedRoute>
+                                <Shop />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/category"
+                        element={
+                            <ProtectedRoute>
+                                <Category />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/product-details"
+                        element={
+                            <ProtectedRoute>
+                                <ProductDetails />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/cart"
+                        element={
+                            <ProtectedRoute>
+                                <Cart />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/wishlist"
+                        element={
+                            <ProtectedRoute>
+                                <Wishlist />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/checkout"
+                        element={
+                            <ProtectedRoute>
+                                <Checkout />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/order-success"
+                        element={
+                            <ProtectedRoute>
+                                <OrderSuccess />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/order-tracking"
+                        element={
+                            <ProtectedRoute>
+                                <OrderTracking />
+                            </ProtectedRoute>
+                        }
+                    />
 
-            <Routes>
+                    {/* ADMIN PAGES */}
+                    <Route
+                        path="/admin"
+                        element={
+                            <ProtectedRoute adminOnly>
+                                <AdminDashboard />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/add-product"
+                        element={
+                            <ProtectedRoute adminOnly>
+                                <AddProduct />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/admin/orders"
+                        element={
+                            <ProtectedRoute adminOnly>
+                                <AdminOrders />
+                            </ProtectedRoute>
+                        }
+                    />
 
-                {/* PUBLIC PAGES */}
+                    {/* FALLBACK */}
+                    <Route path="*" element={<Navigate to="/login" replace />} />
+                </Routes>
+            </main>
 
-                <Route path="/" element={<Home />} />
-
-                <Route path="/shop" element={<Shop />} />
-
-                <Route path="/category" element={<Category />} />
-
-                <Route path="/product-details" element={<ProductDetails />} />
-
-                {/* AUTHENTICATION */}
-
-                <Route path="/login" element={<Login />} />
-
-                <Route path="/register" element={<Register />} />
-
-                <Route path="/admin-login" element={<AdminLogin />} />
-
-                {/* CUSTOMER PAGES */}
-
-                <Route
-                    path="/cart"
-                    element={
-                        <ProtectedRoute>
-                            <Cart />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/wishlist"
-                    element={
-                        <ProtectedRoute>
-                            <Wishlist />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/checkout"
-                    element={
-                        <ProtectedRoute>
-                            <Checkout />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/order-success"
-                    element={
-                        <ProtectedRoute>
-                            <OrderSuccess />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/order-tracking"
-                    element={
-                        <ProtectedRoute>
-                            <OrderTracking />
-                        </ProtectedRoute>
-                    }
-                />
-
-                {/* ADMIN PAGES */}
-
-                <Route
-                    path="/admin"
-                    element={
-                        <ProtectedRoute adminOnly>
-                            <AdminDashboard />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/add-product"
-                    element={
-                        <ProtectedRoute adminOnly>
-                            <AddProduct />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/admin/orders"
-                    element={
-                        <ProtectedRoute adminOnly>
-                            <AdminOrders />
-                        </ProtectedRoute>
-                    }
-                />
-
-            </Routes>
-
-            <Footer />
-
+            {!isAuthPage && <Footer />}
         </div>
     );
 }

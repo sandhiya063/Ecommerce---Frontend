@@ -1,13 +1,6 @@
-
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import {
-    TextField,
-    Button,
-    Paper,
-    Typography,
-    MenuItem
-} from "@mui/material";
+import { TextField, Button, Paper, Typography, MenuItem } from "@mui/material";
 import { useNavigate, useLocation } from "react-router-dom";
 import "./AddProduct.css";
 
@@ -27,49 +20,34 @@ const emptyProduct = {
 };
 
 const AddProduct = () => {
-
     const [product, setProduct] = useState(emptyProduct);
     const [message, setMessage] = useState("");
+    const [isError, setIsError] = useState(false);
 
     const navigate = useNavigate();
     const location = useLocation();
-
     const editProduct = location.state?.product;
-
     const token = localStorage.getItem("token");
 
     useEffect(() => {
-
-        const user = JSON.parse(localStorage.getItem("user"));
-
+        const user = JSON.parse(localStorage.getItem("user") || "null");
         if (!token || !user || user.role !== "admin") {
-            navigate("/admin-login");
+            navigate("/login");
             return;
         }
-
         if (editProduct) {
-            setProduct({
-                ...emptyProduct,
-                ...editProduct
-            });
+            setProduct({ ...emptyProduct, ...editProduct });
         }
-
     }, [editProduct, navigate, token]);
 
     const handleChange = (e) => {
-
         const { name, value } = e.target;
-
-        setProduct({
-            ...product,
-            [name]: value
-        });
-
+        setProduct({ ...product, [name]: value });
     };
 
     const handleSubmit = async (e) => {
-
         e.preventDefault();
+        setIsError(false);
 
         if (
             !product.name ||
@@ -78,14 +56,13 @@ const AddProduct = () => {
             !product.discountedPrice ||
             !product.image
         ) {
-            setMessage("Please fill all required fields");
+            setIsError(true);
+            setMessage("Please fill all required fields.");
             return;
         }
 
         const config = {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
+            headers: { Authorization: `Bearer ${token}` }
         };
 
         const productData = {
@@ -99,67 +76,36 @@ const AddProduct = () => {
         };
 
         try {
-
             if (editProduct) {
-
-                await axios.put(
-                    `${API}/${editProduct._id}`,
-                    productData,
-                    config
-                );
-
+                await axios.put(`${API}/${editProduct._id}`, productData, config);
                 setMessage("Product updated successfully!");
-
             } else {
-
-                await axios.post(
-                    API,
-                    productData,
-                    config
-                );
-
+                await axios.post(API, productData, config);
                 setMessage("Product added successfully!");
-
             }
-
             setProduct(emptyProduct);
-
-            setTimeout(() => {
-                navigate("/admin");
-            }, 1000);
-
+            setTimeout(() => navigate("/admin"), 1000);
         } catch (error) {
-
-            console.log(error);
-
-            setMessage(
-                error.response?.data?.message ||
-                "Unable to save product"
-            );
-
+            console.error(error);
+            setIsError(true);
+            setMessage(error.response?.data?.message || "Unable to save product.");
         }
-
     };
 
     return (
-
-        <div className="add-product-page">
-
-            <Paper className="add-product-form" elevation={4}>
-
-                <Typography variant="h4" gutterBottom>
+        <div className="addProductPage">
+            <Paper className="formCard" elevation={0}>
+                <Typography className="formTitle">
                     {editProduct ? "Update Product" : "Add New Product"}
                 </Typography>
 
-                <form onSubmit={handleSubmit}>
-
+                <form className="productForm" onSubmit={handleSubmit}>
                     <TextField
                         label="Product Name"
                         name="name"
                         value={product.name}
                         onChange={handleChange}
                         fullWidth
-                        margin="normal"
                         required
                     />
 
@@ -170,7 +116,6 @@ const AddProduct = () => {
                         value={product.category}
                         onChange={handleChange}
                         fullWidth
-                        margin="normal"
                         required
                     >
                         <MenuItem value="Electronics">Electronics</MenuItem>
@@ -188,7 +133,6 @@ const AddProduct = () => {
                         value={product.price}
                         onChange={handleChange}
                         fullWidth
-                        margin="normal"
                         required
                     />
 
@@ -199,7 +143,6 @@ const AddProduct = () => {
                         value={product.discountedPrice}
                         onChange={handleChange}
                         fullWidth
-                        margin="normal"
                         required
                     />
 
@@ -210,7 +153,6 @@ const AddProduct = () => {
                         value={product.offerPercentage}
                         onChange={handleChange}
                         fullWidth
-                        margin="normal"
                     />
 
                     <TextField
@@ -220,7 +162,6 @@ const AddProduct = () => {
                         value={product.ratings}
                         onChange={handleChange}
                         fullWidth
-                        margin="normal"
                     />
 
                     <TextField
@@ -230,7 +171,6 @@ const AddProduct = () => {
                         value={product.ratingUsers}
                         onChange={handleChange}
                         fullWidth
-                        margin="normal"
                     />
 
                     <TextField
@@ -240,20 +180,20 @@ const AddProduct = () => {
                         value={product.stock}
                         onChange={handleChange}
                         fullWidth
-                        margin="normal"
                     />
 
                     <TextField
+                        className="fullWidthField"
                         label="Product Image URL"
                         name="image"
                         value={product.image}
                         onChange={handleChange}
                         fullWidth
-                        margin="normal"
                         required
                     />
 
                     <TextField
+                        className="fullWidthField"
                         label="Description"
                         name="description"
                         value={product.description}
@@ -261,25 +201,19 @@ const AddProduct = () => {
                         fullWidth
                         multiline
                         rows={4}
-                        margin="normal"
                     />
 
                     {message && (
-                        <Typography color="primary" sx={{ mt: 2 }}>
+                        <Typography
+                            className="fullWidthField"
+                            color={isError ? "error" : "success.main"}
+                            fontWeight={600}
+                        >
                             {message}
                         </Typography>
                     )}
 
-                    <div className="form-buttons">
-
-                        <Button
-                            type="submit"
-                            variant="contained"
-                            color="primary"
-                        >
-                            {editProduct ? "Update Product" : "Add Product"}
-                        </Button>
-
+                    <div className="formButtons">
                         <Button
                             variant="outlined"
                             color="secondary"
@@ -287,17 +221,14 @@ const AddProduct = () => {
                         >
                             Cancel
                         </Button>
-
+                        <Button type="submit" variant="contained" sx={{ bgcolor: "#581c87" }}>
+                            {editProduct ? "Update Product" : "Add Product"}
+                        </Button>
                     </div>
-
                 </form>
-
             </Paper>
-
         </div>
-
     );
-
 };
 
 export default AddProduct;

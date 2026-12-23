@@ -1,7 +1,5 @@
-
 import React, { useState } from "react";
 import axios from "axios";
-
 import {
     TextField,
     Button,
@@ -10,232 +8,182 @@ import {
     Radio,
     RadioGroup,
     FormControlLabel,
-    FormLabel
+    FormLabel,
+    Divider,
+    Box
 } from "@mui/material";
-
 import { useLocation, useNavigate } from "react-router-dom";
 
 const CheckOut = () => {
-
     const location = useLocation();
     const navigate = useNavigate();
 
-    const token = localStorage.getItem("token");
-
-    // GET PRODUCTS FROM CART OR BUY NOW
-
     const getProducts = () => {
-
-        if (
-            location.state?.products &&
-            location.state.products.length > 0
-        ) {
+        if (location.state?.products?.length > 0) {
             return location.state.products;
         }
-
         if (location.state?.product) {
-            return [
-                {
-                    ...location.state.product,
-                    quantity: 1
-                }
-            ];
+            return [{ ...location.state.product, quantity: 1 }];
         }
-
-        // Get cart from localStorage if navigation state is missing
-        return JSON.parse(
-            localStorage.getItem("cart") || "[]"
-        );
-
+        return JSON.parse(localStorage.getItem("cart") || "[]");
     };
 
     const products = getProducts();
 
-    // CALCULATE TOTAL PRICE
-
     const total = products.reduce((sum, item) => {
-
-        const price = Number(
-            item.discountedPrice || item.price || 0
-        );
-
+        const price = Number(item.discountedPrice || item.price || 0);
         const quantity = Number(item.quantity || 1);
-
         return sum + price * quantity;
-
     }, 0);
-
-    // CUSTOMER DETAILS
 
     const [customerName, setCustomerName] = useState("");
     const [phone, setPhone] = useState("");
     const [address, setAddress] = useState("");
-
     const [payment, setPayment] = useState("Cash on Delivery");
-
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
 
-    // PLACE ORDER
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setMessage("");
 
-    
-const handleSubmit = async (e) => {
+        const token = localStorage.getItem("token");
 
-    e.preventDefault();
+        if (!token) {
+            setMessage("Please login before placing your order.");
+            navigate("/login");
+            return;
+        }
 
-    setMessage("");
+        if (products.length === 0) {
+            setMessage("Your cart is empty.");
+            return;
+        }
 
-    const token = localStorage.getItem("token");
+        if (!customerName.trim() || !phone.trim() || !address.trim()) {
+            setMessage("Please fill all required details.");
+            return;
+        }
 
-    if (!token) {
-        setMessage("Please login before placing your order.");
-        navigate("/login");
-        return;
-    }
+        if (!/^[6-9][0-9]{9}$/.test(phone.trim())) {
+            setMessage("Enter a valid 10-digit mobile number.");
+            return;
+        }
 
-    if (products.length === 0) {
-        setMessage("Your cart is empty.");
-        return;
-    }
+        const uniqueOrderId = Date.now();
 
-    if (!customerName || !phone || !address) {
-        setMessage("Please fill all required details.");
-        return;
-    }
+        const orderDetails = {
+            OrderId: uniqueOrderId,
+            orderId: String(uniqueOrderId), // Fixes MongoDB E11000 duplicate key error on orderId: null
+            ProductName: products.map((item) => item.name).join(", "),
+            OrderPrice: String(total),
+            customerName: customerName.trim(),
+            phone: phone.trim(),
+            address: address.trim(),
+            payment,
+            Status: "Order Placed"
+        };
 
-    if (!/^[6-9][0-9]{9}$/.test(phone)) {
-        setMessage("Enter a valid 10-digit mobile number.");
-        return;
-    }
+        try {
+            setLoading(true);
 
-    const orderDetails = {
-        OrderId: Date.now(),
-        ProductName: products.map(item => item.name).join(", "),
-        OrderPrice: String(total),
-        customerName,
-        phone,
-        address,
-        payment
+            const response = await axios.post(
+                "http://localhost:5000/orders",
+                orderDetails,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        "Content-Type": "application/json"
+                    }
+                }
+            );
+
+            const isSuccess =
+                response.status === 200 ||
+                response.status === 201 ||
+                response.data?.success === true;
+
+            if (isSuccess) {
+                localStorage.removeItem("cart");
+                window.dispatchEvent(new Event("cartUpdated"));
+                navigate("/order-success", {
+                    state: {
+                        order: response.data?.data || response.data
+                    }
+                });
+            } else {
+                setMessage(
+                    response.data?.message || "Order was not confirmed. Please try again."
+                );
+            }
+        } catch (error) {
+            console.error("Order Error:", error.response?.data || error);
+
+            if (error.response?.status === 401) {
+                setMessage("Your session expired. Please login again.");
+            } else if (!error.response) {
+                setMessage("Cannot connect to server (http://localhost:5000). Make sure your backend is running.");
+            } else {
+                setMessage(
+                    error.response?.data?.message ||
+                    error.response?.data?.error ||
+                    `Order failed (${error.response.status}). Check your backend console.`
+                );
+            }
+        } finally {
+            setLoading(false);
+        }
     };
 
-    try {
-
-        setLoading(true);
-
-        const response = await axios.post(
-            "http://localhost:5000/orders",
-            orderDetails,
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            }
-        );
-
-        if (response.data.success) {
-
-            localStorage.removeItem("cart");
-
-            window.dispatchEvent(
-                new Event("cartUpdated")
-            );
-
-            navigate("/order-success", {
-                state: {
-                    order: response.data.data
-                }
-            });
-
-        } else {
-
-            setMessage("Order was not confirmed. Please try again.");
-
-        }
-
-    } catch (error) {
-
-        console.log("Order Error:", error.response?.data || error);
-
-        if (error.response?.status === 401) {
-            setMessage("Your session expired. Please login again.");
-        } else {
-            setMessage(
-                error.response?.data?.message ||
-                "Order failed. Please try again."
-            );
-        }
-
-    } finally {
-
-        setLoading(false);
-
-    }
-
-};
-
-
     return (
-
-        <div className="checkout-page">
-
-            <Paper
-                elevation={4}
-                sx={{
-                    maxWidth: "650px",
-                    margin: "40px auto",
-                    padding: "30px"
-                }}
-            >
-
-                <Typography variant="h4" gutterBottom>
+        <Box sx={{ maxWidth: 680, mx: "auto", my: 5, px: 2 }}>
+            <Paper elevation={3} sx={{ p: 4, borderRadius: 3 }}>
+                <Typography variant="h4" fontWeight={700} gutterBottom>
                     Checkout
                 </Typography>
 
-                {/* ORDER SUMMARY */}
-
-                <Typography variant="h6" sx={{ mb: 2 }}>
+                <Typography variant="h6" sx={{ mt: 2, mb: 1.5 }}>
                     Order Summary
                 </Typography>
 
-                {products.map((item, index) => (
+                {products.length === 0 ? (
+                    <Typography color="text.secondary">No items in checkout.</Typography>
+                ) : (
+                    products.map((item, index) => (
+                        <Box
+                            key={item._id || index}
+                            sx={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                alignItems: "center",
+                                py: 1,
+                                borderBottom: "1px solid #f0f0f0"
+                            }}
+                        >
+                            <Box>
+                                <Typography fontWeight={600}>{item.name}</Typography>
+                                <Typography variant="body2" color="text.secondary">
+                                    Qty: {item.quantity || 1}
+                                </Typography>
+                            </Box>
+                            <Typography fontWeight={600}>
+                                ₹{Number(item.discountedPrice || item.price || 0) * Number(item.quantity || 1)}
+                            </Typography>
+                        </Box>
+                    ))
+                )}
 
-                    <div key={item._id || index}>
+                <Divider sx={{ my: 2 }} />
 
-                        <Typography>
-                            {item.name}
-                        </Typography>
-
-                        <Typography color="text.secondary">
-                            Quantity: {item.quantity || 1}
-                        </Typography>
-
-                        <Typography>
-                            ₹{Number(
-                                item.discountedPrice || item.price || 0
-                            ) * Number(item.quantity || 1)}
-                        </Typography>
-
-                    </div>
-
-                ))}
-
-                <Typography
-                    variant="h6"
-                    sx={{ mt: 3, mb: 3 }}
-                >
+                <Typography variant="h6" fontWeight={700} sx={{ mb: 2 }}>
                     Total Amount: ₹{total}
                 </Typography>
 
-                {/* CUSTOMER DETAILS */}
-
                 <form onSubmit={handleSubmit}>
-
                     <TextField
                         label="Customer Name"
                         value={customerName}
-                        onChange={(e) =>
-                            setCustomerName(e.target.value)
-                        }
+                        onChange={(e) => setCustomerName(e.target.value)}
                         fullWidth
                         margin="normal"
                         required
@@ -244,23 +192,17 @@ const handleSubmit = async (e) => {
                     <TextField
                         label="Mobile Number"
                         value={phone}
-                        onChange={(e) =>
-                            setPhone(e.target.value)
-                        }
+                        onChange={(e) => setPhone(e.target.value)}
                         fullWidth
                         margin="normal"
-                        inputProps={{
-                            maxLength: 10
-                        }}
+                        inputProps={{ maxLength: 10 }}
                         required
                     />
 
                     <TextField
                         label="Delivery Address"
                         value={address}
-                        onChange={(e) =>
-                            setAddress(e.target.value)
-                        }
+                        onChange={(e) => setAddress(e.target.value)}
                         fullWidth
                         margin="normal"
                         multiline
@@ -268,64 +210,61 @@ const handleSubmit = async (e) => {
                         required
                     />
 
-                    {/* PAYMENT METHOD */}
-
-                    <FormLabel sx={{ mt: 3 }}>
+                    <FormLabel sx={{ mt: 2, display: "block" }}>
                         Payment Method
                     </FormLabel>
 
                     <RadioGroup
+                        row
                         value={payment}
-                        onChange={(e) =>
-                            setPayment(e.target.value)
-                        }
+                        onChange={(e) => setPayment(e.target.value)}
                     >
-
                         <FormControlLabel
                             value="Cash on Delivery"
                             control={<Radio />}
                             label="Cash on Delivery"
                         />
-
                         <FormControlLabel
                             value="UPI"
                             control={<Radio />}
                             label="UPI"
                         />
-
                     </RadioGroup>
 
                     {message && (
-
                         <Typography
                             color="error"
-                            sx={{ mt: 2 }}
+                            sx={{
+                                mt: 2,
+                                p: 1.5,
+                                bgcolor: "#fef2f2",
+                                borderRadius: 2,
+                                fontSize: 14
+                            }}
                         >
                             {message}
                         </Typography>
-
                     )}
 
                     <Button
                         type="submit"
                         variant="contained"
                         fullWidth
-                        sx={{ mt: 3 }}
+                        size="large"
+                        sx={{
+                            mt: 3,
+                            py: 1.5,
+                            bgcolor: "#111827",
+                            "&:hover": { bgcolor: "#581c87" }
+                        }}
                         disabled={loading}
                     >
-                        {loading
-                            ? "Placing Order..."
-                            : "Place Order"}
+                        {loading ? "Placing Order..." : "Place Order"}
                     </Button>
-
                 </form>
-
             </Paper>
-
-        </div>
-
+        </Box>
     );
-
 };
 
 export default CheckOut;

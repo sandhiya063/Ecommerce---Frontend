@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import {
@@ -10,12 +9,10 @@ import {
     Typography,
     MenuItem
 } from "@mui/material";
-
 import { useNavigate, useLocation } from "react-router-dom";
 import "./Shop.css";
 
 const Shop = () => {
-
     const [products, setProducts] = useState([]);
     const [search, setSearch] = useState("");
     const [category, setCategory] = useState("All");
@@ -26,150 +23,78 @@ const Shop = () => {
     const location = useLocation();
 
     useEffect(() => {
-
-        fetchProducts();
-
+        axios
+            .get("http://localhost:5000/addProduct")
+            .then((res) => setProducts(res.data))
+            .catch((err) => console.error(err));
     }, []);
 
     useEffect(() => {
-
         const params = new URLSearchParams(location.search);
-
         const selectedCategory = params.get("category");
+        const query = params.get("search");
 
-        if (selectedCategory) {
-            setCategory(selectedCategory);
-        }
-
+        if (selectedCategory) setCategory(selectedCategory);
+        if (query !== null) setSearch(query);
     }, [location.search]);
-
-    const fetchProducts = async () => {
-
-        try {
-
-            const response = await axios.get(
-                "http://localhost:5000/addProduct"
-            );
-
-            setProducts(response.data);
-
-        } catch (error) {
-
-            console.log(error);
-
-        }
-
-    };
 
     const categories = [
         "All",
-        ...new Set(
-            products.map((item) => item.category).filter(Boolean)
-        )
+        ...new Set(products.map((item) => item.category).filter(Boolean))
     ];
 
     const filteredProducts = products
         .filter((item) => {
-
-            const searchMatch = item.name
-                ?.toLowerCase()
-                .includes(search.toLowerCase());
-
-            const categoryMatch =
-                category === "All" ||
-                item.category === category;
-
+            const searchMatch = item.name?.toLowerCase().includes(search.toLowerCase());
+            const categoryMatch = category === "All" || item.category === category;
             const priceMatch =
                 maxPrice === "" ||
                 Number(item.discountedPrice || item.price) <= Number(maxPrice);
-
             return searchMatch && categoryMatch && priceMatch;
-
         })
         .sort((a, b) => {
-
             if (sort === "low-high") {
-                return Number(a.discountedPrice || a.price) -
-                    Number(b.discountedPrice || b.price);
+                return Number(a.discountedPrice || a.price) - Number(b.discountedPrice || b.price);
             }
-
             if (sort === "high-low") {
-                return Number(b.discountedPrice || b.price) -
-                    Number(a.discountedPrice || a.price);
+                return Number(b.discountedPrice || b.price) - Number(a.discountedPrice || a.price);
             }
-
             return 0;
-
         });
 
     const addToCart = (product) => {
-
-        const cart = JSON.parse(
-            localStorage.getItem("cart") || "[]"
-        );
-
-        const existingProduct = cart.find(
-            (item) => item._id === product._id
-        );
+        const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+        const existingProduct = cart.find((item) => item._id === product._id);
 
         if (existingProduct) {
-
-            existingProduct.quantity =
-                Number(existingProduct.quantity || 1) + 1;
-
+            existingProduct.quantity = Number(existingProduct.quantity || 1) + 1;
         } else {
-
-            cart.push({
-                ...product,
-                quantity: 1
-            });
-
+            cart.push({ ...product, quantity: 1 });
         }
 
-        localStorage.setItem(
-            "cart",
-            JSON.stringify(cart)
-        );
-
-        window.dispatchEvent(
-            new Event("cartUpdated")
-        );
-
+        localStorage.setItem("cart", JSON.stringify(cart));
+        window.dispatchEvent(new Event("cartUpdated"));
         alert("Product added to cart!");
-
     };
 
     const viewProduct = (product) => {
-
-        navigate("/product-details", {
-            state: {
-                product: product
-            }
-        });
-
+        navigate("/product-details", { state: { product } });
     };
 
     return (
-
         <div className="shop-page">
-
             <div className="shop-banner">
-
-                <Typography variant="h3">
+                <Typography variant="h3" fontWeight={700}>
                     Explore Our Products
                 </Typography>
-
-                <Typography>
+                <Typography color="text.secondary">
                     Find your favourite products at the best prices.
                 </Typography>
-
             </div>
 
             <div className="shop-layout">
-
                 <div className="filter-sidebar">
-
-                    <Typography variant="h5">
+                    <Typography variant="h6" fontWeight={700} gutterBottom>
                         Filters
                     </Typography>
 
@@ -178,6 +103,7 @@ const Shop = () => {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         fullWidth
+                        size="small"
                         margin="normal"
                     />
 
@@ -187,20 +113,14 @@ const Shop = () => {
                         value={category}
                         onChange={(e) => setCategory(e.target.value)}
                         fullWidth
+                        size="small"
                         margin="normal"
                     >
-
                         {categories.map((item) => (
-
-                            <MenuItem
-                                key={item}
-                                value={item}
-                            >
+                            <MenuItem key={item} value={item}>
                                 {item}
                             </MenuItem>
-
                         ))}
-
                     </TextField>
 
                     <TextField
@@ -209,6 +129,7 @@ const Shop = () => {
                         value={maxPrice}
                         onChange={(e) => setMaxPrice(e.target.value)}
                         fullWidth
+                        size="small"
                         margin="normal"
                     />
 
@@ -218,21 +139,12 @@ const Shop = () => {
                         value={sort}
                         onChange={(e) => setSort(e.target.value)}
                         fullWidth
+                        size="small"
                         margin="normal"
                     >
-
-                        <MenuItem value="">
-                            Default
-                        </MenuItem>
-
-                        <MenuItem value="low-high">
-                            Low to High
-                        </MenuItem>
-
-                        <MenuItem value="high-low">
-                            High to Low
-                        </MenuItem>
-
+                        <MenuItem value="">Default</MenuItem>
+                        <MenuItem value="low-high">Low to High</MenuItem>
+                        <MenuItem value="high-low">High to Low</MenuItem>
                     </TextField>
 
                     <Button
@@ -248,72 +160,60 @@ const Shop = () => {
                     >
                         Clear Filters
                     </Button>
-
                 </div>
 
                 <div className="shop-products">
-
-                    <Typography variant="h5" sx={{ mb: 3 }}>
+                    <Typography variant="h5" fontWeight={700} sx={{ mb: 3 }}>
                         Products ({filteredProducts.length})
                     </Typography>
 
-                    <div className="shop-product-grid">
-
+                    <div className="shop-grid">
                         {filteredProducts.map((item) => (
+                            <Card className="shop-card" key={item._id}>
+                                <div className="product-image-box">
+                                    {Number(item.offerPercentage) > 0 && (
+                                        <span className="discount-chip">
+                                            {item.offerPercentage}% OFF
+                                        </span>
+                                    )}
+                                    <CardMedia
+                                        component="img"
+                                        image={item.image}
+                                        alt={item.name}
+                                    />
+                                </div>
 
-                            <Card
-                                className="shop-product-card"
-                                key={item._id}
-                            >
-
-                                <CardMedia
-                                    component="img"
-                                    height="200"
-                                    image={item.image}
-                                    alt={item.name}
-                                    sx={{ objectFit: "contain", p: 1 }}
-                                />
-
-                                <CardContent>
-
-                                    <Typography variant="h6">
+                                <CardContent className="shop-card-details">
+                                    <Typography variant="h6" fontWeight={700}>
                                         {item.name}
                                     </Typography>
-
-                                    <Typography color="text.secondary">
+                                    <Typography variant="body2" color="text.secondary">
                                         {item.category}
                                     </Typography>
-
-                                    <Typography>
+                                    <Typography variant="body2" sx={{ my: 0.5 }}>
                                         ⭐ {item.ratings || 0}
                                     </Typography>
-
-                                    <Typography
-                                        variant="h6"
-                                        color="primary"
-                                    >
+                                    <Typography variant="h6" color="primary" fontWeight={700}>
                                         ₹{item.discountedPrice || item.price}
-                                    </Typography>
-
-                                    {item.discountedPrice && item.price && (
-                                        <Typography
-                                            sx={{
-                                                textDecoration: "line-through",
-                                                color: "gray"
-                                            }}
-                                        >
-                                            ₹{item.price}
-                                        </Typography>
-                                    )}
-
-                                    <Typography>
-                                        {item.offerPercentage || 0}% OFF
+                                        {item.discountedPrice && item.price && (
+                                            <span
+                                                style={{
+                                                    textDecoration: "line-through",
+                                                    color: "#9ca3af",
+                                                    fontSize: 14,
+                                                    marginLeft: 8,
+                                                    fontWeight: 400
+                                                }}
+                                            >
+                                                ₹{item.price}
+                                            </span>
+                                        )}
                                     </Typography>
 
                                     <Button
                                         variant="contained"
                                         fullWidth
-                                        sx={{ mt: 1 }}
+                                        sx={{ mt: 1.5, bgcolor: "#111827" }}
                                         onClick={() => viewProduct(item)}
                                     >
                                         View Product
@@ -327,31 +227,20 @@ const Shop = () => {
                                     >
                                         Add to Cart
                                     </Button>
-
                                 </CardContent>
-
                             </Card>
-
                         ))}
-
                     </div>
 
                     {filteredProducts.length === 0 && (
-
-                        <Typography sx={{ mt: 3 }}>
+                        <Typography sx={{ mt: 3 }} color="text.secondary">
                             No products found.
                         </Typography>
-
                     )}
-
                 </div>
-
             </div>
-
         </div>
-
     );
-
 };
 
 export default Shop;

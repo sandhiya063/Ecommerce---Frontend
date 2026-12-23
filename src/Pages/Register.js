@@ -1,113 +1,99 @@
-
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
+import "./Auth.css";
 
 function Register() {
-
     const navigate = useNavigate();
-
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
 
     const handleRegister = async (e) => {
-
         e.preventDefault();
+        setError("");
+        setLoading(true);
 
         try {
-
-            const res = await axios.post(
-                "http://localhost:5000/register",
-                { name, email, password }
-            );
-
-            alert(res.data.message);
-
+            const res = await axios.post("http://localhost:5000/register", {
+                name,
+                email,
+                password
+            });
+            alert(res.data.message || "Registration successful!");
             navigate("/login");
-
         } catch (err) {
-
-            alert(
+            setError(
                 err.response?.data?.message ||
-                "Registration failed"
+                err.response?.data?.error ||
+                "Registration failed."
             );
-
+        } finally {
+            setLoading(false);
         }
     };
 
     return (
+        <div className="auth-page">
+            <div className="auth-card">
+                <div className="auth-brand">
+                    <img
+                        src="https://cdn.cartpe.in/images/store_logo_sm/69906fd20664a.jpeg"
+                        alt="ShoppingZone"
+                    />
+                    <h1>Create Account</h1>
+                    <p>Join ShoppingZone for exclusive deals</p>
+                </div>
 
-        <div style={containerStyle}>
+                <form className="auth-form" onSubmit={handleRegister}>
+                    <div className="auth-field">
+                        <label>Full Name</label>
+                        <input
+                            placeholder="Enter your full name"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            required
+                        />
+                    </div>
 
-            <h1>Create Account</h1>
+                    <div className="auth-field">
+                        <label>Email Address</label>
+                        <input
+                            type="email"
+                            placeholder="Enter your email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                        />
+                    </div>
 
-            <form onSubmit={handleRegister}>
+                    <div className="auth-field">
+                        <label>Password</label>
+                        <input
+                            type="password"
+                            placeholder="Minimum 6 characters"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            minLength={6}
+                            required
+                        />
+                    </div>
 
-                <input
-                    placeholder="Full Name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    required
-                    style={inputStyle}
-                />
+                    {error && <div className="auth-error">{error}</div>}
 
-                <input
-                    type="email"
-                    placeholder="Email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    style={inputStyle}
-                />
+                    <button className="auth-btn" type="submit" disabled={loading}>
+                        {loading ? "Creating Account..." : "Register"}
+                    </button>
+                </form>
 
-                <input
-                    type="password"
-                    placeholder="Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    minLength="6"
-                    required
-                    style={inputStyle}
-                />
-
-                <button style={buttonStyle}>
-                    Register
-                </button>
-
-            </form>
-
-            <p>
-                Already have an account?
-                <Link to="/login"> Login</Link>
-            </p>
-
+                <div className="auth-footer">
+                    Already have an account? <Link to="/login">Login</Link>
+                </div>
+            </div>
         </div>
     );
 }
-
-const containerStyle = {
-    maxWidth: "400px",
-    margin: "60px auto",
-    padding: "30px",
-    boxShadow: "0 0 10px #ccc",
-    borderRadius: "12px"
-};
-
-const inputStyle = {
-    width: "100%",
-    padding: "12px",
-    marginBottom: "15px",
-    boxSizing: "border-box"
-};
-
-const buttonStyle = {
-    width: "100%",
-    padding: "12px",
-    background: "black",
-    color: "white",
-    border: "none",
-    cursor: "pointer"
-};
 
 export default Register;
