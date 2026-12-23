@@ -14,7 +14,9 @@ const Home = () => {
 
     useEffect(() => {
         axios
-            .get("https://ecommerce-backend-q66w.vercel.app//addProduct")
+            .get("https://ecommerce-backend-q66w.vercel.app/
+
+  addProduct")
             .then((res) => setProducts(res.data))
             .catch((err) => {
                 console.error(err);

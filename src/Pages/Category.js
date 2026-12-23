@@ -11,7 +11,9 @@ const Category = () => {
 
     useEffect(() => {
         axios
-            .get("https://ecommerce-backend-q66w.vercel.app//addProduct")
+            .get("https://ecommerce-backend-q66w.vercel.app/
+
+  addProduct")
             .then((res) => {
                 const allProducts = res.data;
                 setProducts(allProducts);
