@@ -3,7 +3,7 @@ import axios from "axios";
 import { Button, Card, CardContent, CardMedia, Typography, Box } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 
-const API = "http://localhost:5000/addProduct";
+const API = "https://ecommerce-backend-q66w.vercel.app//addProduct";
 
 const AdminDashboard = () => {
     const [products, setProducts] = useState([]);

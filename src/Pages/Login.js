@@ -30,8 +30,8 @@ function Login({ defaultRole = "user" }) {
 
         const endpoint =
             role === "admin"
-                ? "http://localhost:5000/admin-login"
-                : "http://localhost:5000/login";
+                ? "https://ecommerce-backend-q66w.vercel.app//admin-login"
+                : "https://ecommerce-backend-q66w.vercel.app//login";
 
         try {
             const res = await axios.post(endpoint, { email, password });

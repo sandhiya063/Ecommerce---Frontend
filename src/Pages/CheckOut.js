@@ -88,7 +88,7 @@ const CheckOut = () => {
             setLoading(true);
 
             const response = await axios.post(
-                "http://localhost:5000/orders",
+                "https://ecommerce-backend-q66w.vercel.app//orders",
                 orderDetails,
                 {
                     headers: {
@@ -122,7 +122,7 @@ const CheckOut = () => {
             if (error.response?.status === 401) {
                 setMessage("Your session expired. Please login again.");
             } else if (!error.response) {
-                setMessage("Cannot connect to server (http://localhost:5000). Make sure your backend is running.");
+                setMessage("Cannot connect to server (https://ecommerce-backend-q66w.vercel.app/). Make sure your backend is running.");
             } else {
                 setMessage(
                     error.response?.data?.message ||

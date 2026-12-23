@@ -17,7 +17,7 @@ function Register() {
         setLoading(true);
 
         try {
-            const res = await axios.post("http://localhost:5000/register", {
+            const res = await axios.post("https://ecommerce-backend-q66w.vercel.app//register", {
                 name,
                 email,
                 password

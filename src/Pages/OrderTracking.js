@@ -9,7 +9,7 @@ const OrderTracking = () => {
 
     useEffect(() => {
         axios
-            .get("http://localhost:5000/my-orders", {
+            .get("https://ecommerce-backend-q66w.vercel.app//my-orders", {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem("token")}`
                 }
