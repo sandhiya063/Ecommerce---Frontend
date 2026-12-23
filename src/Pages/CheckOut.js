@@ -88,9 +88,7 @@ const CheckOut = () => {
             setLoading(true);
 
             const response = await axios.post(
-                "https://ecommerce-backend-q66w.vercel.app/
-
-  orders",
+                "https://ecommerce-backend-q66w.vercel.app/orders",
                 orderDetails,
                 {
                     headers: {

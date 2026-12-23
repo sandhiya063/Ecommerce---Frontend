@@ -4,9 +4,7 @@ import { TextField, Button, Paper, Typography, MenuItem } from "@mui/material";
 import { useNavigate, useLocation } from "react-router-dom";
 import "./AddProduct.css";
 
-const API = "https://ecommerce-backend-q66w.vercel.app/
-
-  addProduct";
+const API = "https://ecommerce-backend-q66w.vercel.app/addProduct";
 
 const emptyProduct = {
     name: "",

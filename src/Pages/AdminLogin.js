@@ -17,9 +17,7 @@ function AdminLogin() {
         try {
 
             const res = await axios.post(
-                "https://ecommerce-backend-q66w.vercel.app/
-
-  admin-login",
+                "https://ecommerce-backend-q66w.vercel.app/admin-login",
                 { email, password }
             );
 

@@ -33,9 +33,7 @@ const AdminOrders = () => {
         try {
 
             const response = await axios.get(
-                "https://ecommerce-backend-q66w.vercel.app/
-
-  orders",
+                "https://ecommerce-backend-q66w.vercel.app/orders",
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -78,9 +76,7 @@ const AdminOrders = () => {
         try {
 
             await axios.put(
-                `https://ecommerce-backend-q66w.vercel.app/
-
-  orders/${id}`,
+                `https://ecommerce-backend-q66w.vercel.app/orders/${id}`,
                 {
                     Status: status
                 },
